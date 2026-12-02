@@ -3,88 +3,225 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Team Scarlet · VR Final Project</title>
-<meta name="description" content="Team Scarlet's multiuser VR project for CSCI 4830/6830 at the University of Georgia, Fall 2026.">
+<title>GRIMGRAVE · Team Scarlet · VR Final Project</title>
+<meta name="description" content="GRIMGRAVE, Team Scarlet's multiuser VR game for CSCI 4830/6830 at the University of Georgia, Fall 2026. Keeper and watcher work together to put the dead to rest and protect the graveyard.">
+<link rel="icon" href="images/grimgrave-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #fbf8f6;
-    --surface: #ffffff;
-    --text: #1d1718;
-    --muted: #675c5e;
-    --line: #e6dedc;
-    --accent: #b3122b;
-    --accent-soft: #fbe9ec;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #141011;
-      --surface: #1e1819;
-      --text: #f3eced;
-      --muted: #ab9ea0;
-      --line: #342a2c;
-      --accent: #ff5a70;
-      --accent-soft: #3a1820;
-    }
+    --night: #0b0c18;
+    --night-2: #12142a;
+    --surface: rgba(28, 30, 56, .55);
+    --bone: #e9e1d0;
+    --muted: #a59eb4;
+    --line: #2d2f52;
+    --purple: #8b2a9c;
+    --purple-bright: #c26ad4;
+    --slate: #3b4673;
+    --moon: rgba(206, 196, 232, .22);
   }
   * { box-sizing: border-box; }
+  html { background: var(--night); }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--bone);
+    font: 500 19px/1.65 "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #23224a 0%, transparent 70%),
+      linear-gradient(180deg, var(--night-2) 0%, var(--night) 60%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
   }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
-  header { padding: 72px 0 48px; border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: relative;
+    padding: 64px 0 72px;
+    text-align: center;
+  }
+  header::before {             /* moon glow behind the logo */
+    content: "";
+    position: absolute;
+    left: 50%; top: 46%;
+    width: min(760px, 120vw); height: min(520px, 90vw);
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, var(--moon), rgba(139, 42, 156, .10) 55%, transparent 100%);
+    pointer-events: none;
+  }
+  header::after {              /* low fog */
+    content: "";
+    position: absolute;
+    left: -10%; right: -10%; bottom: -40px;
+    height: 160px;
+    background:
+      radial-gradient(40% 60% at 25% 70%, rgba(180, 172, 210, .10), transparent 70%),
+      radial-gradient(45% 60% at 75% 75%, rgba(180, 172, 210, .08), transparent 70%);
+    filter: blur(8px);
+    animation: drift 18s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+  @media (prefers-reduced-motion: reduce) { header::after { animation: none; } }
+
+  header .wrap { position: relative; z-index: 1; }
   .eyebrow {
-    color: var(--accent);
+    font-family: "Cinzel", Georgia, serif;
+    color: var(--muted);
     font-size: 13px;
-    font-weight: 600;
-    letter-spacing: .08em;
+    font-weight: 700;
+    letter-spacing: .22em;
     text-transform: uppercase;
-    margin: 0 0 12px;
+    margin: 0 0 18px;
   }
-  h1 { font-size: clamp(38px, 7vw, 60px); line-height: 1.05; margin: 0 0 18px; letter-spacing: -.02em; }
-  .lede { font-size: 20px; color: var(--muted); max-width: 640px; margin: 0; }
-  section { padding: 48px 0; border-bottom: 1px solid var(--line); }
-  h2 { font-size: 26px; margin: 0 0 18px; letter-spacing: -.01em; }
+  h1 { margin: 0; line-height: 0; }
+  .logo {
+    width: min(620px, 100%);
+    height: auto;
+    filter: drop-shadow(0 0 1px rgba(233, 225, 208, .35)) drop-shadow(0 10px 30px rgba(0, 0, 0, .55));
+  }
+  .byline {
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 15px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--purple-bright);
+    margin: 18px 0 0;
+  }
+
+  /* ---------- Ornamental divider ---------- */
+  .divider {
+    display: flex; align-items: center; gap: 16px;
+    color: var(--slate);
+    max-width: 920px; margin: 0 auto; padding: 0 22px;
+  }
+  .divider::before, .divider::after {
+    content: ""; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line) 30%, var(--line) 70%, transparent);
+  }
+  .divider span { font-size: 22px; line-height: 1; color: #6f6a9a; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 56px 0; }
+  h2 {
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    text-align: center;
+    margin: 0 0 32px;
+    color: var(--bone);
+  }
   p { margin: 0 0 14px; }
-  .facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; padding: 0; list-style: none; }
-  .facts li {
-    background: var(--accent-soft);
-    color: var(--accent);
-    border-radius: 999px;
-    padding: 5px 14px;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 22px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  .card h3 { margin: 0 0 8px; font-size: 18px; }
-  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
-  .team { display: grid; gap: 28px; }
-  .member { display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: start; }
-  .member img {
-    width: 160px; height: 160px;
-    border-radius: 12px;
-    object-fit: cover;
-    border: 1px solid var(--line);
+
+  .legend {
+    position: relative;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 44px 36px;
     background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, .35), 0 20px 50px rgba(0, 0, 0, .35);
+    font-size: 22px;
+    line-height: 1.7;
+    font-style: italic;
+    text-align: center;
   }
-  .member h3 { margin: 0 0 2px; font-size: 21px; }
-  .role { color: var(--accent); font-size: 14px; font-weight: 600; margin: 0 0 10px; }
-  .member p { color: var(--muted); }
+  .legend p { margin: 0; }
+  .legend .rite {
+    display: block;
+    margin-top: 22px;
+    font-family: "Cinzel", Georgia, serif;
+    font-style: normal;
+    font-weight: 900;
+    font-size: 30px;
+    letter-spacing: .2em;
+    color: var(--purple-bright);
+    text-shadow: 0 0 18px rgba(194, 106, 212, .45);
+  }
+  .legend em { font-style: normal; font-weight: 600; color: #cfc3ea; }
+
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    max-width: 720px;
+    margin: 26px auto 0;
+  }
+  .role-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--purple);
+    border-radius: 6px;
+    padding: 20px 22px;
+    text-align: center;
+  }
+  .role-card.watcher { border-top-color: var(--slate); }
+  .role-card h3 {
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 19px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+  }
+  .role-card p { margin: 0; color: var(--muted); font-size: 18px; }
+
+  /* ---------- Team ---------- */
+  .team { display: grid; gap: 36px; }
+  .member { display: grid; grid-template-columns: 170px 1fr; gap: 28px; align-items: start; }
+  .member img {              /* tombstone-shaped portraits */
+    width: 170px; height: 200px;
+    object-fit: cover;
+    border-radius: 85px 85px 6px 6px;
+    border: 3px solid var(--slate);
+    box-shadow: 0 0 0 4px var(--night), 0 0 0 5px var(--line), 0 14px 30px rgba(0, 0, 0, .5);
+    background: var(--night-2);
+    filter: saturate(.85);
+  }
+  .member h3 {
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 22px;
+    letter-spacing: .06em;
+    margin: 0 0 2px;
+  }
+  .role {
+    color: var(--purple-bright);
+    font-size: 17px;
+    font-style: italic;
+    margin: 0 0 10px;
+  }
+  .member p:not(.role) { color: #cfc8d8; }
+
   .video {
+    max-width: 720px;
+    margin: 0 auto;
     border: 1px dashed var(--line);
-    border-radius: 12px;
-    padding: 36px 20px;
+    border-radius: 6px;
+    padding: 44px 20px;
     text-align: center;
     color: var(--muted);
+    font-style: italic;
+    background: rgba(18, 20, 42, .5);
   }
-  footer { padding: 32px 0 56px; color: var(--muted); font-size: 14px; }
-  a { color: var(--accent); }
+
+  footer {
+    padding: 36px 0 60px;
+    color: var(--muted);
+    font-size: 16px;
+    text-align: center;
+  }
+  a { color: var(--purple-bright); }
+
   @media (max-width: 560px) {
-    header { padding: 48px 0 36px; }
-    .member { grid-template-columns: 1fr; }
+    header { padding: 44px 0 52px; }
+    .legend { padding: 30px 22px 28px; font-size: 20px; }
+    .legend .rite { font-size: 24px; }
+    .member { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   }
 </style>
 </head>
@@ -93,21 +230,40 @@
 <header>
   <div class="wrap">
     <p class="eyebrow">CSCI 4830 / 6830 · Fall 2026 · Final Project</p>
-    <h1>Team Scarlet</h1>
+    <h1><img class="logo" src="images/grimgrave-logo.png" alt="GRIMGRAVE"></h1>
+    <p class="byline">A multiuser VR game by Team Scarlet</p>
   </div>
 </header>
+
+<div class="divider" aria-hidden="true"><span>✝</span></div>
 
 <main>
   <section>
     <div class="wrap">
-      <h2>The project</h2>
-      <div class="video">Project description coming soon.</div>
+      <h2>The Game</h2>
+      <div class="legend">
+        <p>At the coming of dawn, the dead rise from the earth to walk among us once more. Take up your arms and oversee the battlefield as <em>the keeper</em> &mdash; or, issue commands and deploy your strategy as <em>the watcher</em>. Only by working together can the dead be put to rest and the graveyard protected. So count your blessings, hold your breath, and enter</p>
+        <span class="rite">GRIMGRAVE</span>
+      </div>
+
+      <div class="roles">
+        <div class="role-card keeper">
+          <h3>The Keeper</h3>
+          <p>Takes up arms on the battlefield.</p>
+        </div>
+        <div class="role-card watcher">
+          <h3>The Watcher</h3>
+          <p>Issues commands and deploys the strategy.</p>
+        </div>
+      </div>
     </div>
   </section>
 
+  <div class="divider" aria-hidden="true"><span>✝</span></div>
+
   <section>
     <div class="wrap">
-      <h2>The team</h2>
+      <h2>The Team</h2>
       <div class="team">
         <div class="member">
           <img src="images/barrett.jpg" alt="Headshot of Barrett Giesbrecht">
@@ -130,17 +286,19 @@
     </div>
   </section>
 
+  <div class="divider" aria-hidden="true"><span>✝</span></div>
+
   <section>
     <div class="wrap">
       <h2>Video</h2>
-      <div class="video">Video coming soon.</div>
+      <div class="video">The footage is still being unearthed. Video coming soon.</div>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    Team Scarlet · University of Georgia · CSCI 4830/6830 Virtual Reality, Fall 2026
+    GRIMGRAVE · Team Scarlet · University of Georgia · CSCI 4830/6830 Virtual Reality, Fall 2026
   </div>
 </footer>
 
